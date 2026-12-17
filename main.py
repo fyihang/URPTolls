@@ -13,14 +13,14 @@ class URPClient:
         import random
         header = {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36 Edg/137.0.0.0",
-            "Referer": "http://192.168.16.207:9001/loginAction.do",
-            "Origin": "http://192.168.16.207:9001",
+            "Referer": "http://192.168.16.207/loginAction.do",
+            "Origin": "http://192.168.16.207",
             "Content-Type": "application/x-www-form-urlencoded",
         }
         captcha_path = Path(tempfile.gettempdir()) / "urp_pg_captcha.png"
         while True:
             random_param = random.random()
-            captcha_url = f"http://192.168.16.207:9001/validateCodeAction.do?random={random_param}"
+            captcha_url = f"http://192.168.16.207/validateCodeAction.do?random={random_param}"
             captcha_resp = self.session.get(captcha_url)
             captcha_path.write_bytes(captcha_resp.content)
             print(f"验证码已保存到: {captcha_path}")
@@ -47,7 +47,7 @@ class URPClient:
                 "v_yzm": captcha_code,
             }
             result = self.session.post(
-                "http://192.168.16.207:9001/loginAction.do",
+                "http://192.168.16.207/loginAction.do",
                 data=data,
                 headers=header,
             ).text
@@ -68,18 +68,18 @@ class URPClient:
         self.session = requests.session()
     # 获取评估列表并自动评估
     def get_and_evaluate_courses(self):
-        evaluation_list_url = f"http://192.168.16.207:9001/jxpgXsAction.do?oper=listWj&yzxh={self.account}"
+        evaluation_list_url = f"http://192.168.16.207/jxpgXsAction.do?oper=listWj&yzxh={self.account}"
         headers = {
-            "Host": "192.168.16.207:9001",
+            "Host": "192.168.16.207",
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36 Edg/137.0.0.0",
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
             "Accept-Language": "zh-CN,zh;q=0.8,zh-TW;q=0.7,zh-HK;q=0.5,en-US;q=0.3,en;q=0.2",
             "Accept-Encoding": "gzip, deflate, br",
             "Content-Type": "application/x-www-form-urlencoded",
             "Content-Length": "235",
-            "Origin": "http://192.168.16.207:9001",
+            "Origin": "http://192.168.16.207",
             "Connection": "keep-alive",
-            "Referer": f"http://192.168.16.207:9001/jxpgXsAction.do?oper=listWj&yzxh={self.account}",
+            "Referer": f"http://192.168.16.207/jxpgXsAction.do?oper=listWj&yzxh={self.account}",
             "Upgrade-Insecure-Requests": "1",
             "Priority": "u=4",
         }
@@ -114,18 +114,18 @@ class URPClient:
         if not unevaluated_courses:
             print("没有未评估的课程。")
     def submit_evaluation(self, questionnaire_id, evaluatee_id, evaluation_content):
-        url = "http://192.168.16.207:9001/jxpgXsAction.do"
+        url = "http://192.168.16.207/jxpgXsAction.do"
         headers1 = {
-            "Host": "192.168.16.207:9001",
+            "Host": "192.168.16.207",
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36 Edg/137.0.0.0",
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
             "Accept-Language": "zh-CN,zh;q=0.8,zh-TW;q=0.7,zh-HK;q=0.5,en-US;q=0.3,en;q=0.2",
             "Accept-Encoding": "gzip, deflate, br",
             "Content-Type": "application/x-www-form-urlencoded",
             "Content-Length": "235",
-            "Origin": "http://192.168.16.207:9001",
+            "Origin": "http://192.168.16.207",
             "Connection": "keep-alive",
-            "Referer": f"http://192.168.16.207:9001/jxpgXsAction.do?oper=listWj&yzxh={self.account}",
+            "Referer": f"http://192.168.16.207/jxpgXsAction.do?oper=listWj&yzxh={self.account}",
             "Upgrade-Insecure-Requests": "1",
             "Priority": "u=4",
         }
@@ -173,17 +173,17 @@ class URPClient:
                     evaluation_data[name] = inp.get("value", "")
                 elif name not in evaluation_data:
                     evaluation_data[name] = ""
-        submit_url = "http://192.168.16.207:9001/jxpgXsAction.do?oper=wjpg"
+        submit_url = "http://192.168.16.207/jxpgXsAction.do?oper=wjpg"
         headers2 = {
-            "Host": "192.168.16.207:9001",
+            "Host": "192.168.16.207",
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36 Edg/137.0.0.0",
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
             "Accept-Language": "zh-CN,zh;q=0.8,zh-TW;q=0.7,zh-HK;q=0.5,en-US;q=0.3,en;q=0.2",
             "Accept-Encoding": "gzip, deflate, br",
             "Content-Type": "application/x-www-form-urlencoded",
-            "Origin": "http://192.168.16.207:9001",
+            "Origin": "http://192.168.16.207",
             "Connection": "keep-alive",
-            "Referer": "http://192.168.16.207:9001/jxpgXsAction.do",
+            "Referer": "http://192.168.16.207/jxpgXsAction.do",
             "Upgrade-Insecure-Requests": "1",
             "Priority": "u=4",
         }

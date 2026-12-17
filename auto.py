@@ -11,7 +11,7 @@ class URPClient:
     def base_headers(self):
         # 公共浏览器请求头，供后续请求复用
         return {
-            "Host": "192.168.16.207:9001",
+            "Host": "192.168.16.207",
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36 Edg/137.0.0.0",
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
             "Accept-Language": "zh-CN,zh;q=0.8,zh-TW;q=0.7,zh-HK;q=0.5,en-US;q=0.3,en;q=0.2",
@@ -25,7 +25,7 @@ class URPClient:
         return {
             **self.base_headers(),
             "Content-Type": "application/x-www-form-urlencoded",
-            "Origin": "http://192.168.16.207:9001",
+            "Origin": "http://192.168.16.207",
             "Referer": referer,
             "Priority": "u=4",
         }
@@ -33,9 +33,9 @@ class URPClient:
     def get_student_name(self):
         # 从顶部框架或相关页面中读取“当前用户”信息
         page_sources = [
-            "http://192.168.16.207:9001/menu/top.jsp",
-            f"http://192.168.16.207:9001/jxpgXsAction.do?oper=listWj&yzxh={self.account}",
-            "http://192.168.16.207:9001/framework/main.jsp",
+            "http://192.168.16.207/menu/top.jsp",
+            f"http://192.168.16.207/jxpgXsAction.do?oper=listWj&yzxh={self.account}",
+            "http://192.168.16.207/framework/main.jsp",
         ]
         for url in page_sources:
             response_html = self.session.get(url, headers={**self.base_headers(), "Referer": url}).text
@@ -65,12 +65,12 @@ class URPClient:
         import ddddocr
         # 循环识别验证码，直到登录成功或账号密码错误
         header = {
-            **self.list_headers("http://192.168.16.207:9001/loginAction.do"),
+            **self.list_headers("http://192.168.16.207/loginAction.do"),
         }
         ocr = ddddocr.DdddOcr(show_ad=False)
         while True:
             random_param = random.random()
-            captcha_url = f"http://192.168.16.207:9001/validateCodeAction.do?random={random_param}"
+            captcha_url = f"http://192.168.16.207/validateCodeAction.do?random={random_param}"
             captcha_resp = self.session.get(captcha_url)
             captcha_code = ocr.classification(captcha_resp.content)
             data = {
@@ -86,7 +86,7 @@ class URPClient:
                 "v_yzm": captcha_code,
             }
             result = self.session.post(
-                "http://192.168.16.207:9001/loginAction.do",
+                "http://192.168.16.207/loginAction.do",
                 data=data,
                 headers=header,
             ).text
@@ -106,7 +106,7 @@ class URPClient:
         self.session = requests.session()
     def get_and_evaluate_courses(self, student_name):
         # 拉取未评课程并逐门提交，失败项交给重试逻辑
-        evaluation_list_url = f"http://192.168.16.207:9001/jxpgXsAction.do?oper=listWj&yzxh={self.account}"
+        evaluation_list_url = f"http://192.168.16.207/jxpgXsAction.do?oper=listWj&yzxh={self.account}"
         headers = self.list_headers(evaluation_list_url)
         params = {
             "oper": "listWj",
@@ -170,8 +170,8 @@ class URPClient:
         return False
     def submit_evaluation(self, questionnaire_id, evaluatee_id, evaluation_content):
         # 先打开评估表单页，再提交自动填写的评估内容
-        url = "http://192.168.16.207:9001/jxpgXsAction.do"
-        headers1 = self.list_headers(f"http://192.168.16.207:9001/jxpgXsAction.do?oper=listWj&yzxh={self.account}")
+        url = "http://192.168.16.207/jxpgXsAction.do"
+        headers1 = self.list_headers(f"http://192.168.16.207/jxpgXsAction.do?oper=listWj&yzxh={self.account}")
         data = {
             "wjbm": questionnaire_id,
             "bpr": evaluatee_id,
@@ -219,8 +219,8 @@ class URPClient:
                     evaluation_data[name] = inp.get("value", "")
                 else:
                     evaluation_data[name] = ""
-        submit_url = "http://192.168.16.207:9001/jxpgXsAction.do?oper=wjpg"
-        headers2 = self.list_headers("http://192.168.16.207:9001/jxpgXsAction.do")
+        submit_url = "http://192.168.16.207/jxpgXsAction.do?oper=wjpg"
+        headers2 = self.list_headers("http://192.168.16.207/jxpgXsAction.do")
         result = self.session.post(submit_url, data=evaluation_data, headers=headers2).text
         if "评估成功" in result:
             print("评估成功")

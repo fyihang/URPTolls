@@ -14,7 +14,7 @@ class URPClient:
 
     def base_headers(self):
         return {
-            "Host": "192.168.16.207:9001",
+            "Host": "192.168.16.207",
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36 Edg/137.0.0.0",
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
             "Accept-Language": "zh-CN,zh;q=0.8,zh-TW;q=0.7,zh-HK;q=0.5,en-US;q=0.3,en;q=0.2",
@@ -27,7 +27,7 @@ class URPClient:
         return {
             **self.base_headers(),
             "Content-Type": "application/x-www-form-urlencoded",
-            "Origin": "http://192.168.16.207:9001",
+            "Origin": "http://192.168.16.207",
             "Referer": referer,
             "Priority": "u=4",
         }
@@ -36,12 +36,12 @@ class URPClient:
         import ddddocr
 
         # 使用验证码识别循环登录，直到成功或账号密码错误
-        header = self.list_headers("http://192.168.16.207:9001/loginAction.do")
+        header = self.list_headers("http://192.168.16.207/loginAction.do")
         ocr = ddddocr.DdddOcr(show_ad=False)
 
         while True:
             random_param = random.random()
-            captcha_url = f"http://192.168.16.207:9001/validateCodeAction.do?random={random_param}"
+            captcha_url = f"http://192.168.16.207/validateCodeAction.do?random={random_param}"
             captcha_resp = self.session.get(captcha_url, headers=self.base_headers())
             captcha_code = ocr.classification(captcha_resp.content)
             data = {
@@ -57,7 +57,7 @@ class URPClient:
                 "v_yzm": captcha_code,
             }
             result = self.session.post(
-                "http://192.168.16.207:9001/loginAction.do",
+                "http://192.168.16.207/loginAction.do",
                 data=data,
                 headers=header,
             ).text
@@ -74,9 +74,9 @@ class URPClient:
     def get_student_name(self):
         # 读取姓名
         page_sources = [
-            "http://192.168.16.207:9001/menu/top.jsp",
-            f"http://192.168.16.207:9001/jxpgXsAction.do?oper=listWj&yzxh={self.account}",
-            "http://192.168.16.207:9001/framework/main.jsp",
+            "http://192.168.16.207/menu/top.jsp",
+            f"http://192.168.16.207/jxpgXsAction.do?oper=listWj&yzxh={self.account}",
+            "http://192.168.16.207/framework/main.jsp",
         ]
         for url in page_sources:
             response_html = self.session.get(url, headers={**self.base_headers(), "Referer": url}).text
@@ -101,7 +101,7 @@ class URPClient:
 
     def fetch_grade_page(self):
         # 先获取每学期成绩首页，再从中跳转到“全部学期查询”
-        url = "http://192.168.16.207:9001/gradeLnAllAction.do?type=ln&oper=qbcj"
+        url = "http://192.168.16.207/gradeLnAllAction.do?type=ln&oper=qbcj"
         response = self.session.get(url, headers=self.list_headers(url))
         response.encoding = response.apparent_encoding or "utf-8"
         return response.text
@@ -109,20 +109,20 @@ class URPClient:
     def fetch_all_semester_page(self, html):
         # 定位“全部学期查询”入口，进入包含所有学期成绩的页面
         soup = BeautifulSoup(html, "html.parser")
-        base_url = "http://192.168.16.207:9001/gradeLnAllAction.do?type=ln&oper=qbcj"
+        base_url = "http://192.168.16.207/gradeLnAllAction.do?type=ln&oper=qbcj"
         for a in soup.find_all("a", href=True):
             text = self._normalize_text(a.get_text(" ", strip=True))
             href = a["href"]
             if "全部学期查询" in text or "oper=qbcj" in href:
                 clean_href, _ = urldefrag(href)
-                next_url = requests.compat.urljoin("http://192.168.16.207:9001/", clean_href)
+                next_url = requests.compat.urljoin("http://192.168.16.207/", clean_href)
                 response = self.session.get(next_url, headers=self.list_headers(base_url))
                 response.encoding = response.apparent_encoding or "utf-8"
                 return response.text
         return html
 
     def fetch_gpa_page(self):
-        url = "http://192.168.16.207:9001/gradeLnAllAction.do?oper=queryXfjd"
+        url = "http://192.168.16.207/gradeLnAllAction.do?oper=queryXfjd"
         response = self.session.get(url, headers=self.list_headers(url))
         response.encoding = response.apparent_encoding or "utf-8"
         return response.text
